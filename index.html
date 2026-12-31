@@ -4,7 +4,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FullBody"><title>Full Body Coach v.30.1 Gemi</title><style>
+<meta name="apple-mobile-web-app-title" content="FullBody"><title>Full Body Coach v.31</title><style>
 :root{color-scheme:dark;--bg:#101318;--card:#1a1f27;--ink:#edf2f7;--muted:#a0aab8;--line:#343c48;--accent:#35b879;--soft:#203b31;--dark:#101318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto;padding:16px 12px 48px}.hero{background:linear-gradient(135deg,#151a22,#203a31);color:#fff;padding:18px;border-radius:18px;margin-bottom:12px}.hero h1{margin:0 0 4px;font-size:23px}.hero p{margin:0;color:#c4d7ce;font-size:14px}.controls,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:12px 0}.controls{display:none;grid-template-columns:1fr 1fr;gap:8px}.exercise-controls{display:grid;margin:0 0 10px;padding:8px;gap:8px;border-radius:11px}.exercise-controls .field label{font-size:10px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}select,input,button{font:inherit}select,input[type=number],input[type=text]{width:100%;min-width:0;padding:8px 9px;border:1px solid #424c5b;border-radius:9px;background:#11161d;color:var(--ink)}.session-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.session-title h2{margin:4px 0;font-size:19px}.tag{background:var(--soft);color:var(--accent);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800}.card h3{margin:0;font-size:17px}.meta{color:var(--muted);font-size:12px;margin:3px 0 8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field small{display:block;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.25}
 /* Specchietto compatto / minimale */
 .recommend{margin:8px 0;padding:8px;border:1px solid #30443b;border-radius:10px;background:#141b18}.recommend-title{font-size:11px;font-weight:800;color:#b7d8c7;margin-bottom:5px;letter-spacing:0.2px}.recommend-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.rec-week{background:#1d2623;border-radius:7px;padding:4px 2px;text-align:center}.rec-week small{display:block;color:var(--muted);font-size:9px;line-height:1.1}.rec-week strong{display:block;font-size:11.5px;margin-top:2px}.rec-week .comment-btn{padding:1px 4px;font-size:9px;margin-top:2px}.recommend-note{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.3}
@@ -34,7 +34,7 @@
 
 .install-btn{margin-top:8px;border:1px solid #35b879;background:#203b31;color:#8ee4b8;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;display:none}
 .install-btn.show{display:inline-flex;align-items:center;gap:6px}
-</style></head><body><main class="wrap"><header class="hero"><h1>Full Body Coach <span style="font-size:0.6em;font-weight:600;color:#8ee4b8">v.30.1 Gemi</span></h1><p>Carichi, ripetizioni e recuperi scientificamente orientati in un’unica schermata.</p><button type="button" id="installBtn" class="install-btn">⬇ Installa App sul telefono</button></header><section class="controls"><div class="field"><label for="week">SETTIMANA</label><select id="week"><option value="1">W1 · Riferimento</option><option value="2">W2 · Volume</option><option value="3">W3 · Intensità</option><option value="4">W4 · Scarico</option><option value="5">W5 · Top set + back-off</option></select></div><div class="field"><label for="day">ALLENAMENTO</label><select id="day"><option value="A">Scheda A</option><option value="B">Scheda B</option><option value="C">Scheda C</option><option value="D">Scheda D · facoltativa</option></select></div></section><div class="session-title"><h2 id="sessionName">Scheda A</h2><span class="tag" id="weekTag">W1</span></div><div class="progress"><div id="progressBar"></div></div><div class="status" id="progressText">0 esercizi completati</div><div class="note" style="margin:6px 0 10px">Diario ripristinato: Scheda A · W1 · 19/10/2026, con i carichi effettivi registrati. Tutti i dati salvati in questo browser (pesi, commenti, spunte verdi, ordine e nomi personalizzati) restano intatti ad ogni aggiornamento.</div><div id="exercises"></div><div class="footer"><button class="btn" id="export">Esporta diario CSV</button><button class="btn secondary" id="importBtn">Importa / ripristina CSV</button><input id="importFile" type="file" accept=".csv,text/csv" hidden><button class="btn secondary" id="reset">Azzera spunte</button></div><p class="note">Verifica scheda: A/B/C hanno 7 esercizi ciascuna; Pec Fly è in B e Reverse pec deck è in C; i polpacci sono l’ultimo esercizio della B. Priorità spalle: alzate laterali anticipate in A; in C alzate laterali e reverse pec deck precedono i tricipiti. W1: 3×10; W2: 3×12; W3: fondamentali 4×8, complementari 3×10–15; W4: 2×10–12; laterali A e C 4 serie nelle settimane di lavoro normale. D è facoltativa: 2 serie per esercizio, circa 3 RIR. Il carico consigliato è un riferimento, non un obbligo: prevalgono RIR, tecnica e carichi disponibili. Puoi aggiungere note con ✎/Nota e rinominare gli esercizi con ✎ Nome.</p></main><script>
+</style></head><body><main class="wrap"><header class="hero"><h1>Full Body Coach <span style="font-size:0.6em;font-weight:600;color:#8ee4b8">v.31</span></h1><p>Carichi, ripetizioni e recuperi scientificamente orientati in un’unica schermata.</p><button type="button" id="installBtn" class="install-btn">⬇ Installa App</button></header><section class="controls"><div class="field"><label for="week">SETTIMANA</label><select id="week"><option value="1">W1 · Riferimento</option><option value="2">W2 · Volume</option><option value="3">W3 · Intensità</option><option value="4">W4 · Scarico</option><option value="5">W5 · Top set + back-off</option></select></div><div class="field"><label for="day">ALLENAMENTO</label><select id="day"><option value="A">Scheda A</option><option value="B">Scheda B</option><option value="C">Scheda C</option><option value="D">Scheda D · facoltativa</option></select></div></section><div class="session-title"><h2 id="sessionName">Scheda A</h2><span class="tag" id="weekTag">W1</span></div><div class="progress"><div id="progressBar"></div></div><div class="status" id="progressText">0 esercizi completati</div><div class="note" style="margin:6px 0 10px">Pesi, commenti, spunte, ordine e nomi si salvano su questo dispositivo. Dopo l’accesso al cloud li ritrovi anche sugli altri.</div><div id="exercises"></div><div class="footer"><button class="btn" id="export">Esporta diario CSV</button><button class="btn secondary" id="importBtn">Importa / ripristina CSV</button><input id="importFile" type="file" accept=".csv,text/csv" hidden><button class="btn secondary" id="reset">Azzera spunte</button></div><p class="note">Verifica scheda: A/B/C hanno 7 esercizi ciascuna; Pec Fly è in B e Reverse pec deck è in C; i polpacci sono l’ultimo esercizio della B. Priorità spalle: alzate laterali anticipate in A; in C alzate laterali e reverse pec deck precedono i tricipiti. W1: 3×10; W2: 3×12; W3: fondamentali 4×8, complementari 3×10–15; W4: 2×10–12; laterali A e C 4 serie nelle settimane di lavoro normale. D è facoltativa: 2 serie per esercizio, circa 3 RIR. Il carico consigliato è un riferimento, non un obbligo: prevalgono RIR, tecnica e carichi disponibili. Puoi aggiungere note con ✎/Nota e rinominare gli esercizi con ✎ Nome.</p></main><script>
 const data={A:[
  {name:'Pressa 45°',load:270,w3Pct:5,rest:180,sets:[{r:'10',kg:270},{r:'10',kg:270},{r:'10',kg:270}],kind:'F'},
  {name:'Lat machine presa V',load:64,w3Pct:5,rest:150,sets:[{r:'10',kg:64},{r:'10',kg:64},{r:'10',kg:64}],kind:'F'},
@@ -271,24 +271,21 @@ $('importFile').addEventListener('change',async ev=>{const file=ev.target.files&
 $('reset').addEventListener('click',()=>{data[$('day').value].forEach((_,i)=>{const k=key($('week').value,$('day').value,i),s=readSaved(k,null);if(s){s.done=false;s.sets.forEach(x=>x.done=false);save(k,s)}});render()});$('export').addEventListener('click',()=>{let rows=[['Settimana','Scheda','Esercizio','Carico previsto','Recupero sec','Serie','Ripetizioni obiettivo','Carico effettivo','Completata']];let w=$('week').value,d=$('day').value;getOrder(+w,d).forEach(i=>{const ex=data[d][i];let s=readSaved(key(w,d,i),null);if(!s){s={load:weekLoad(ex,+w),rest:ex.rest,sets:Array.from({length:setsFor(ex,+w,d)},(_,j)=>({reps:repsFor(ex,+w,d),kg:weekLoad(ex,+w),done:false}))}}s.sets.forEach((x,j)=>rows.push([w,d,exName(ex,d,i),fmtWeight(s.load),s.rest,j+1,x.reps,fmtWeight(x.kg),x.done?'Sì':'No']))});let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const now=new Date();const stamp=String(now.getDate()).padStart(2,'0')+String(now.getMonth()+1).padStart(2,'0')+now.getFullYear();a.download=`FullBody_${stamp}.csv`;a.click();URL.revokeObjectURL(a.href)});restoreLastSelection();render();restoreTimerState();
 let deferredPrompt=null;
 const installBtn=document.getElementById('installBtn');
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  deferredPrompt=e;
-  if(installBtn)installBtn.classList.add('show');
-});
-if(installBtn){
-  installBtn.addEventListener('click',async()=>{
-    if(!deferredPrompt)return;
-    deferredPrompt.prompt();
-    try{await deferredPrompt.userChoice;}catch{}
-    deferredPrompt=null;
-    installBtn.classList.remove('show');
-  });
-}
-window.addEventListener('appinstalled',()=>{
-  if(installBtn)installBtn.classList.remove('show');
+const isInstalled=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!isInstalled)installBtn.classList.add('show');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.classList.add('show')});
+installBtn.addEventListener('click',async()=>{
+  if(!deferredPrompt){
+    alert(/iphone|ipad/i.test(navigator.userAgent)
+      ?'Apri questa pagina con Safari. Tocca Condividi, poi "Aggiungi alla schermata Home".'
+      :'Apri questa pagina con Chrome. Tocca i tre puntini in alto a destra, poi "Aggiungi a schermata Home" o "Installa app".\n\nSe l\'hai già installata, cerca l\'icona FullBody tra le app.');
+    return;
+  }
+  deferredPrompt.prompt();
+  try{await deferredPrompt.userChoice;}catch{}
   deferredPrompt=null;
 });
+window.addEventListener('appinstalled',()=>{installBtn.classList.remove('show');deferredPrompt=null});
 
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});

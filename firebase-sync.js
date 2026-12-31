@@ -8,7 +8,7 @@ import {
 import {
   getFirestore,
   doc,
-  getDoc,
+  onSnapshot,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -26,22 +26,123 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-function collectFbcLocal() {
-  const out = {};
+// Ogni dato ha l'ora dell'ultima modifica: tra PC e telefono vince la piu recente.
+const META = "fbcsync_meta_v2";
+const BACKUP = "fbcsync_backup_v2";
+// Restano su ogni singolo dispositivo: timer, scheda aperta, indicatori interni.
+const isData = (k) => !!k && k.startsWith("fbc_") && !k.startsWith("fbc_restore_") &&
+  k !== "fbc_active_timer_v1" && k !== "fbc_last_selection_v1";
+
+let meta = null;
+try { meta = JSON.parse(localStorage.getItem(META)); } catch {}
+const firstRun = !meta;
+if (firstRun) {
+  meta = {};
+  const copy = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith("fbc_")) out[k] = localStorage.getItem(k);
+    if (isData(k)) {
+      copy[k] = localStorage.getItem(k);
+      meta[k] = { v: copy[k], t: 0 };
+    }
   }
-  return out;
+  try { localStorage.setItem(BACKUP, JSON.stringify(copy)); } catch {}
+}
+const saveMeta = () => { try { localStorage.setItem(META, JSON.stringify(meta)); } catch {} };
+saveMeta();
+
+// Trova cosa e cambiato su questo dispositivo dall'ultimo controllo.
+function scan() {
+  const changed = {};
+  const seen = new Set();
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!isData(k)) continue;
+    seen.add(k);
+    const v = localStorage.getItem(k);
+    if (!meta[k] || meta[k].v !== v) {
+      meta[k] = changed[k] = { v, t: Math.max(Date.now(), (meta[k]?.t || 0) + 1) };
+    }
+  }
+  for (const k in meta) {
+    if (meta[k].v !== null && !seen.has(k)) {
+      meta[k] = changed[k] = { v: null, t: Math.max(Date.now(), meta[k].t + 1) };
+    }
+  }
+  if (Object.keys(changed).length) saveMeta();
+  return changed;
 }
 
-function applyFbcCloudIfMissing(cloudObj) {
-  if (!cloudObj || typeof cloudObj !== "object") return;
-  Object.entries(cloudObj).forEach(([k, v]) => {
-    if (k.startsWith("fbc_") && typeof v === "string" && localStorage.getItem(k) === null) {
-      localStorage.setItem(k, v);
+let ref = null;
+let unsubscribe = null;
+let ready = false;
+let needsRender = false;
+let statusEl = null;
+const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+const hhmm = () => new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+
+async function push(entries) {
+  if (!ref || !Object.keys(entries).length) return;
+  if (!navigator.onLine) setStatus("Senza rete: salvato qui");
+  else setStatus("Salvo...");
+  try {
+    await setDoc(ref, { kv: entries, updatedAt: serverTimestamp() }, { merge: true });
+    setStatus("Sincronizzato ✓ " + hhmm());
+  } catch (e) {
+    setStatus("Errore sync: " + (e?.code || "rete"));
+  }
+}
+
+function reconcile(cloud) {
+  scan();
+  const toPush = {};
+  for (const k of new Set([...Object.keys(meta), ...Object.keys(cloud)])) {
+    if (!isData(k)) continue;
+    const c = cloud[k];
+    const l = meta[k];
+    if (c && (!l || c.t > l.t || (c.t === l.t && c.v !== l.v))) {
+      if (c.v === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, c.v);
+      if (!l || l.v !== c.v) needsRender = true;
+      meta[k] = { v: c.v, t: c.t };
+    } else if (l && (!c || l.t > c.t)) {
+      toPush[k] = l;
     }
-  });
+  }
+  saveMeta();
+  ready = true;
+  if (Object.keys(toPush).length) push(toPush);
+  else setStatus("Sincronizzato ✓ " + hhmm());
+  redraw();
+}
+
+// Ridisegna la scheda, ma non mentre stai scrivendo in una casella.
+function redraw() {
+  if (!needsRender) return;
+  if (document.activeElement?.matches("input,select,textarea")) return;
+  needsRender = false;
+  const y = window.scrollY;
+  window.__fbcRender?.();
+  window.scrollTo(0, y);
+}
+
+function tick() {
+  const changed = scan();
+  if (ready) push(changed);
+  redraw();
+}
+setInterval(tick, 1000);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("pagehide", tick);
+
+function listen() {
+  unsubscribe?.();
+  ready = false;
+  setStatus("Scarico i dati...");
+  unsubscribe = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    reconcile(snap.data()?.kv || {});
+  }, (e) => setStatus("Errore sync: " + (e?.code || "rete")));
 }
 
 function mountBar() {
@@ -51,7 +152,7 @@ function mountBar() {
   bar.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:9999;background:#1a1f27;border:1px solid #35b879;border-radius:12px;padding:10px 12px;font-size:12px;color:#edf2f7;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.45)";
   bar.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-      <div id="fbcCloudStatus" style="color:#8ee4b8;font-weight:700">Cloud v.30.1: locale</div>
+      <div id="fbcCloudStatus" style="color:#8ee4b8;font-weight:700">Cloud v.31: locale</div>
       <button type="button" id="fbcToggleBar" style="border:1px solid #46515f;background:#252c36;color:#edf2f7;border-radius:6px;padding:2px 6px;font-size:11px;cursor:pointer">_</button>
     </div>
     <div id="fbcCloudBody">
@@ -60,7 +161,7 @@ function mountBar() {
         <input id="fbcPass" type="password" autocomplete="current-password" placeholder="Password" style="padding:6px 8px;border-radius:7px;border:1px solid #424c5b;background:#11161d;color:#edf2f7">
         <div style="display:flex;gap:6px">
           <button type="button" id="fbcLoginBtn" style="flex:1;padding:6px 8px;border:0;border-radius:7px;background:#35b879;color:#101318;font-weight:800;cursor:pointer">Accedi</button>
-          <button type="button" id="fbcSyncBtn" style="padding:6px 8px;border:1px solid #46515f;border-radius:7px;background:#252c36;color:#edf2f7;cursor:pointer">Sync</button>
+          <button type="button" id="fbcSyncBtn" style="padding:6px 8px;border:1px solid #46515f;border-radius:7px;background:#252c36;color:#edf2f7;cursor:pointer">Aggiorna</button>
         </div>
       </div>
       <button type="button" id="fbcLogoutBtn" style="display:none;margin-top:6px;padding:5px 8px;border:1px solid #46515f;border-radius:7px;background:#252c36;color:#edf2f7;cursor:pointer">Esci</button>
@@ -76,32 +177,9 @@ function mountBar() {
     toggleBtn.textContent = hidden ? "_" : "+";
   });
 
-  const statusEl = document.getElementById("fbcCloudStatus");
+  statusEl = document.getElementById("fbcCloudStatus");
   const formEl = document.getElementById("fbcAuthForm");
   const logoutBtn = document.getElementById("fbcLogoutBtn");
-
-  async function syncNow(user) {
-    if (!user) return;
-    statusEl.textContent = "Cloud v.30.1: sync...";
-    try {
-      const ref = doc(db, "users", user.uid, "state", "current");
-      const snap = await getDoc(ref);
-      const local = collectFbcLocal();
-
-      if (snap.exists()) {
-        const cloud = snap.data()?.fbc || {};
-        applyFbcCloudIfMissing(cloud);
-        const merged = { ...cloud, ...collectFbcLocal() };
-        await setDoc(ref, { fbc: merged, updatedAt: serverTimestamp() }, { merge: true });
-      } else if (Object.keys(local).length > 0) {
-        await setDoc(ref, { fbc: local, updatedAt: serverTimestamp() }, { merge: true });
-      }
-      if (typeof window.__fbcRender === "function") window.__fbcRender();
-      statusEl.textContent = "Cloud v.30.1: sincronizzato";
-    } catch (e) {
-      statusEl.textContent = "Errore sync: " + (e?.code || "rete");
-    }
-  }
 
   document.getElementById("fbcLoginBtn").addEventListener("click", async () => {
     const email = document.getElementById("fbcEmail").value.trim();
@@ -113,25 +191,36 @@ function mountBar() {
     }
   });
 
-  document.getElementById("fbcSyncBtn").addEventListener("click", async () => {
+  document.getElementById("fbcSyncBtn").addEventListener("click", () => {
     if (!auth.currentUser) {
-      statusEl.textContent = "Accedi prima con email e password";
+      setStatus("Accedi prima con email e password");
       return;
     }
-    await syncNow(auth.currentUser);
+    listen();
   });
 
   logoutBtn.addEventListener("click", () => signOut(auth));
 
-  onAuthStateChanged(auth, async (user) => {
+  const collapse = (yes) => {
+    bodyEl.style.display = yes ? "none" : "block";
+    toggleBtn.textContent = yes ? "+" : "_";
+  };
+
+  onAuthStateChanged(auth, (user) => {
     if (user) {
       formEl.style.display = "none";
       logoutBtn.style.display = "inline-block";
-      await syncNow(user);
+      collapse(true);
+      ref = doc(db, "users", user.uid, "state", "current");
+      listen();
     } else {
+      unsubscribe?.();
+      ref = null;
+      ready = false;
       formEl.style.display = "flex";
       logoutBtn.style.display = "none";
-      statusEl.textContent = "Cloud v.30.1: accedi per sync";
+      collapse(false);
+      setStatus("Accedi per sincronizzare");
     }
   });
 }
