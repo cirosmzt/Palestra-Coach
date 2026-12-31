@@ -29,9 +29,10 @@ const db = getFirestore(app);
 // Ogni dato ha l'ora dell'ultima modifica: tra PC e telefono vince la piu recente.
 const META = "fbcsync_meta_v2";
 const BACKUP = "fbcsync_backup_v2";
-// Restano su ogni singolo dispositivo: timer, scheda aperta, indicatori interni.
+// Restano su ogni singolo dispositivo: timer e indicatori interni.
+const SELECTION = "fbc_last_selection_v1";
 const isData = (k) => !!k && k.startsWith("fbc_") && !k.startsWith("fbc_restore_") &&
-  k !== "fbc_active_timer_v1" && k !== "fbc_last_selection_v1";
+  k !== "fbc_active_timer_v1";
 
 let meta = null;
 try { meta = JSON.parse(localStorage.getItem(META)); } catch {}
@@ -47,6 +48,11 @@ if (firstRun) {
     }
   }
   try { localStorage.setItem(BACKUP, JSON.stringify(copy)); } catch {}
+}
+// Settimana e scheda aperte: alla prima volta non devono scavalcare il cloud.
+if (!meta[SELECTION]) {
+  const v = localStorage.getItem(SELECTION);
+  if (v !== null) meta[SELECTION] = { v, t: 0 };
 }
 const saveMeta = () => { try { localStorage.setItem(META, JSON.stringify(meta)); } catch {} };
 saveMeta();
@@ -105,6 +111,7 @@ function reconcile(cloud) {
       else localStorage.setItem(k, c.v);
       if (!l || l.v !== c.v) needsRender = true;
       meta[k] = { v: c.v, t: c.t };
+      if (k === SELECTION) showSelection(c.v);
     } else if (l && (!c || l.t > c.t)) {
       toPush[k] = l;
     }
@@ -116,10 +123,19 @@ function reconcile(cloud) {
   redraw();
 }
 
+function showSelection(raw) {
+  try {
+    const s = JSON.parse(raw);
+    document.getElementById("week").value = s.week;
+    document.getElementById("day").value = s.day;
+    needsRender = true;
+  } catch {}
+}
+
 // Ridisegna la scheda, ma non mentre stai scrivendo in una casella.
 function redraw() {
   if (!needsRender) return;
-  if (document.activeElement?.matches("input,select,textarea")) return;
+  if (document.activeElement?.matches("input,textarea")) return;
   needsRender = false;
   const y = window.scrollY;
   window.__fbcRender?.();
@@ -152,7 +168,7 @@ function mountBar() {
   bar.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:9999;background:#1a1f27;border:1px solid #35b879;border-radius:12px;padding:10px 12px;font-size:12px;color:#edf2f7;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.45)";
   bar.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-      <div id="fbcCloudStatus" style="color:#8ee4b8;font-weight:700">Cloud v.31: locale</div>
+      <div id="fbcCloudStatus" style="color:#8ee4b8;font-weight:700">Cloud v.31.1: locale</div>
       <button type="button" id="fbcToggleBar" style="border:1px solid #46515f;background:#252c36;color:#edf2f7;border-radius:6px;padding:2px 6px;font-size:11px;cursor:pointer">_</button>
     </div>
     <div id="fbcCloudBody">
