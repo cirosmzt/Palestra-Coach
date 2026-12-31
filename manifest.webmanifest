@@ -1,0 +1,26 @@
+{
+  "name": "Full Body Coach v.27 Gemi",
+  "short_name": "FullBody",
+  "description": "Scheda Full Body con progressione W1-W5, Metodo 3/7, fatica contigua e timer reale.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101318",
+  "theme_color": "#101318",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
