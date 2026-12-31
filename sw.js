@@ -1,7 +1,8 @@
-const CACHE_NAME = 'fbc-v30-gemi';
+const CACHE_NAME = 'fbc-v30-1-gemi';
 const ASSETS = [
   './',
   './index.html',
+  './firebase-sync.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
