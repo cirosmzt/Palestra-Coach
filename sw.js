@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fbc-v27-gemi-v2';
+const CACHE_NAME = 'fbc-v30-gemi';
 const ASSETS = [
   './',
   './index.html',
