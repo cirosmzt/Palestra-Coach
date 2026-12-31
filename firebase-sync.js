@@ -14,7 +14,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCyg0YlTRTESSy6uA74Tb02dyS27AMxdyY",
+  apiKey: "AIzaSyCyg0YlTRTESsy6uA74TbO2dyS27AMxdyY",
   authDomain: "full-body-coach.firebaseapp.com",
   projectId: "full-body-coach",
   storageBucket: "full-body-coach.firebasestorage.app",
